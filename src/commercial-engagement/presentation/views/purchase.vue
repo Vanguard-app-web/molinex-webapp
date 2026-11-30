@@ -32,8 +32,16 @@ const returning = computed(() => route.name === 'commercial-purchase-return');
 const canPurchase = computed(() => !iam.isAuthenticated || iam.hasPermission(Permission.MANAGE_USERS));
 const canCheckout = computed(() => canPurchase.value && (!iam.isAuthenticated || (subscription.loaded && !subscription.active)));
 const needsToken = computed(() => store.saved()?.id !== purchaseId.value);
+const currentPurchase = computed(() => store.purchase?.id === purchaseId.value.trim() ? store.purchase : null);
 const knownStates = ['PENDING_PAYMENT', 'PAID', 'ACTIVE', 'SUSPENDED'];
-const stateLabel = computed(() => t(`purchase.states.${knownStates.includes(store.purchase?.state) ? store.purchase.state : 'UNKNOWN'}`));
+const stateLabel = computed(() => t(`purchase.states.${knownStates.includes(currentPurchase.value?.state) ? currentPurchase.value.state : 'UNKNOWN'}`));
+
+watch([() => route.name, () => route.query.purchase], () => {
+    if (!returning.value) return;
+    purchaseId.value = typeof route.query.purchase === 'string' ? route.query.purchase : store.saved()?.id || '';
+    token.value = '';
+    refresh();
+});
 
 async function refresh() {
     if (purchaseId.value && !store.busy) await store.refresh(purchaseId.value.trim(), token.value || undefined);
@@ -63,13 +71,11 @@ async function register() {
 onMounted(async () => {
     if (!catalog.plansLoaded) await catalog.fetchPlans();
     if (disposed) return;
-    if (returning.value && purchaseId.value) {
-        await refresh();
-        if (disposed) return;
-        timer = setInterval(() => {
-            if (store.purchase?.state === 'PENDING_PAYMENT') refresh();
-        }, 5000);
-    }
+    if (returning.value && purchaseId.value) await refresh();
+    if (disposed) return;
+    timer = setInterval(() => {
+        if (returning.value && currentPurchase.value?.state === 'PENDING_PAYMENT') refresh();
+    }, 5000);
 });
 onUnmounted(() => { disposed = true; clearInterval(timer); password.value = ''; token.value = ''; });
 </script>
@@ -107,21 +113,21 @@ onUnmounted(() => { disposed = true; clearInterval(timer); password.value = ''; 
 
     <template v-else>
       <p v-if="route.query.cancelled === '1'" role="status">{{ t('purchase.cancelled') }}</p>
-      <form v-if="!store.purchase" class="panel purchase-form" @submit.prevent="refresh">
+      <form v-if="!currentPurchase" class="panel purchase-form" @submit.prevent="refresh">
         <p>{{ t('purchase.recovery') }}</p>
         <label>{{ t('purchase.purchaseId') }}<input v-model="purchaseId" required autocomplete="off"></label>
         <label>{{ t('purchase.token') }}<input v-model="token" :required="needsToken" type="password" autocomplete="off"></label>
         <button :disabled="store.busy" type="submit">{{ t('purchase.refresh') }}</button>
       </form>
-      <section v-if="store.purchase" class="panel purchase-form" aria-live="polite">
+      <section v-if="currentPurchase" class="panel purchase-form" aria-live="polite">
         <p>{{ t('purchase.status') }}: <strong>{{ stateLabel }}</strong></p>
-        <p v-if="store.purchase.state === 'PENDING_PAYMENT'">{{ t('purchase.pending') }}</p>
-        <a v-if="store.purchase.state === 'PENDING_PAYMENT' && store.purchase.checkoutUrl" :href="store.purchase.checkoutUrl" rel="noreferrer">{{ t('purchase.openCheckout') }}</a>
-        <button v-if="store.purchase.state !== 'ACTIVE'" type="button" :disabled="store.busy" @click="refresh">{{ t('purchase.refresh') }}</button>
-        <router-link v-if="store.purchase.state === 'ACTIVE'" :to="iam.isAuthenticated ? '/production' : '/sign-in'">{{ t('purchase.open') }}</router-link>
+        <p v-if="currentPurchase.state === 'PENDING_PAYMENT'">{{ t('purchase.pending') }}</p>
+        <a v-if="currentPurchase.state === 'PENDING_PAYMENT' && currentPurchase.checkoutUrl" :href="currentPurchase.checkoutUrl" rel="noreferrer">{{ t('purchase.openCheckout') }}</a>
+        <button v-if="currentPurchase.state !== 'ACTIVE'" type="button" :disabled="store.busy" @click="refresh">{{ t('purchase.refresh') }}</button>
+        <router-link v-if="currentPurchase.state === 'ACTIVE'" :to="iam.isAuthenticated ? '/production' : '/sign-in'">{{ t('purchase.open') }}</router-link>
       </section>
-      <form v-if="store.purchase?.state === 'PAID' && !iam.isAuthenticated" class="panel purchase-form" @submit.prevent="register">
-        <h2>{{ t('purchase.register') }}</h2><p>{{ store.purchase.email }}</p>
+      <form v-if="currentPurchase?.state === 'PAID' && !iam.isAuthenticated" class="panel purchase-form" @submit.prevent="register">
+        <h2>{{ t('purchase.register') }}</h2><p>{{ currentPurchase.email }}</p>
         <label>{{ t('purchase.fullName') }}<input v-model="fullName" required maxlength="150" autocomplete="name"></label>
         <label>{{ t('purchase.password') }}<input v-model="password" required type="password" minlength="12" maxlength="72" autocomplete="new-password"></label>
         <label>{{ t('purchase.millName') }}<input v-model="millName" required maxlength="150"></label>

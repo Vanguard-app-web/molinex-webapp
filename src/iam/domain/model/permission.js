@@ -1,6 +1,5 @@
 /**
- * Capabilities a role grants. VIEW_REPORTS exists in the design but this application has no
- * reporting views, so it only travels with the role.
+ * Capabilities a role grants across administration, operations, monitoring and reporting.
  * @readonly
  * @enum {string}
  */

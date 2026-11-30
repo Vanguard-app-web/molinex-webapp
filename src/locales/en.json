@@ -12,6 +12,8 @@
       "operations": "Operations",
       "quality": "Quality and yield",
       "assets": "Assets",
+      "intelligence": "Operational intelligence",
+      "analytics": "Analysis",
       "commercial": "Discover Molinex",
       "account": "Account",
       "administration": "Administration"
@@ -26,6 +28,8 @@
       "waste": "Waste",
       "machinery": "Machinery",
       "maintenance": "Maintenance",
+      "operational": "Monitoring and alerts",
+      "reports": "Reports and trends",
       "value-proposition": "Why Molinex",
       "plans": "Plans",
       "contact": "Contact",

@@ -4,6 +4,7 @@
  */
 const messageKeyByErrorCode = Object.freeze({
     INVALID_CREDENTIALS: 'api-errors.invalid-credentials',
+    'Iam.InvalidCredentials': 'api-errors.invalid-credentials',
     ACCOUNT_INACTIVE: 'api-errors.account-inactive',
     ACCOUNT_LOCKED: 'api-errors.account-locked',
     EMAIL_ALREADY_REGISTERED: 'api-errors.email-registered',

@@ -2,6 +2,8 @@ import {computed} from "vue";
 import {useRouter} from "vue-router";
 import useIamStore from "../../application/iam.store.js";
 import {canActivate} from "../../infrastructure/access-rules.js";
+import {useSubscriptionStore} from "../../../commercial-engagement/application/subscription.store.js";
+import {featureForPath} from "../../../commercial-engagement/domain/model/subscription-access.js";
 
 /**
  * Access checks for the interface. They only decide what to show; the router guard and the API
@@ -10,6 +12,7 @@ import {canActivate} from "../../infrastructure/access-rules.js";
 export function useAccessControl() {
     const iam = useIamStore();
     const router = useRouter();
+    const subscription = useSubscriptionStore();
 
     const session = computed(() => iam.currentSession);
 
@@ -24,7 +27,10 @@ export function useAccessControl() {
     const canOffer = location => {
         if (!session.value) return true;
         try {
-            return canActivate(router.resolve(location).meta, session.value);
+            const target = router.resolve(location);
+            if (!canActivate(target.meta, session.value)) return false;
+            const feature = featureForPath(target.path);
+            return !feature || (subscription.loaded && subscription.allows(feature));
         } catch {
             return true;
         }

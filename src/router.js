@@ -10,6 +10,8 @@ import {protectModuleRoutes as withAccess} from "./iam/infrastructure/access-rul
 import {Permission} from "./iam/domain/model/permission.js";
 
 const pageNotFound = () => import("./shared/presentation/views/page-not-found.vue");
+const operationalOverview = () => import("./operational-intelligence/presentation/operational-overview.vue");
+const reportOverview = () => import("./reporting-and-analytics/presentation/report-overview.vue");
 /** The home route never renders: the authentication guard always redirects it. */
 const emptyView = {render: () => null};
 
@@ -17,6 +19,10 @@ const routes = [
   {path: "/", name: "home", component: emptyView, meta: {public: true}},
   ...commercialEngagementRoutes,
   ...iamRoutes,
+  {path: "/operational", name: "operational-overview", component: operationalOverview,
+    meta: {titleKey: "operational.title", permission: Permission.VIEW_OPERATIONAL_INFORMATION}},
+  {path: "/reports", name: "report-overview", component: reportOverview,
+    meta: {titleKey: "reports.title", permission: Permission.VIEW_REPORTS}},
   {path: "/production", children: withAccess(productionManagementRoutes, Permission.MANAGE_PRODUCTION)},
   {path: "/quality", children: withAccess(qualityYieldControlRoutes, Permission.MANAGE_PRODUCTION)},
   {path: "/assets", children: withAccess(assetMaintenanceManagementRoutes, Permission.MANAGE_MAINTENANCE)},

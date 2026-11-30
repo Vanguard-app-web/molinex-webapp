@@ -7,13 +7,21 @@ import TopBar from "./top-bar.vue";
 import useIamStore from "../../../iam/application/iam.store.js";
 import {Permission} from "../../../iam/domain/model/permission.js";
 import {useSessionEndRedirect} from "../../../iam/presentation/composables/use-session-end-redirect.js";
+import {useSubscriptionStore} from "../../../commercial-engagement/application/subscription.store.js";
+import {featureForPath} from "../../../commercial-engagement/domain/model/subscription-access.js";
 
 const {t} = useI18n();
 const route = useRoute();
 const iam = useIamStore();
+const subscription = useSubscriptionStore();
 const navigationOpen = ref(false);
 
 useSessionEndRedirect();
+
+watch(() => iam.currentSession?.userId.value, userId => {
+  if (userId) subscription.load(userId);
+  else subscription.clear();
+}, {immediate: true});
 
 // The menu links by path, not by route name, so the shell never depends on how each bounded
 // context names its routes and keeps working while a module is still being merged.
@@ -44,6 +52,7 @@ const administrationGroup = {
 const operationalGroups = [
   {
     label: 'navigation.groups.operations',
+    permission: Permission.VIEW_OPERATIONAL_INFORMATION,
     items: [
       {label: 'navigation.items.overview',   icon: 'pi pi-home',      to: '/production', exact: true},
       {label: 'navigation.items.receptions', icon: 'pi pi-truck',     to: '/production/receptions'},
@@ -54,6 +63,7 @@ const operationalGroups = [
   },
   {
     label: 'navigation.groups.quality',
+    permission: Permission.VIEW_OPERATIONAL_INFORMATION,
     items: [
       {label: 'navigation.items.quality', icon: 'pi pi-verified',   to: '/quality', exact: true},
       {label: 'navigation.items.waste',   icon: 'pi pi-chart-pie', to: '/quality/waste'}
@@ -61,6 +71,7 @@ const operationalGroups = [
   },
   {
     label: 'navigation.groups.assets',
+    permission: Permission.VIEW_OPERATIONAL_INFORMATION,
     items: [
       {label: 'navigation.items.machinery',   icon: 'pi pi-server', to: '/assets/machinery'},
       {label: 'navigation.items.maintenance', icon: 'pi pi-wrench', to: '/assets/maintenance'}
@@ -68,12 +79,32 @@ const operationalGroups = [
   }
 ];
 
+const intelligenceGroup = {
+  label: 'navigation.groups.intelligence',
+  permission: Permission.VIEW_OPERATIONAL_INFORMATION,
+  items: [{label: 'navigation.items.operational', icon: 'pi pi-bell', to: '/operational'}]
+};
+const analyticsGroup = {
+  label: 'navigation.groups.analytics',
+  permission: Permission.VIEW_REPORTS,
+  items: [{label: 'navigation.items.reports', icon: 'pi pi-chart-bar', to: '/reports'}]
+};
+
+const permittedOperationalGroups = computed(() => {
+  if (!subscription.loaded) return [];
+  return [...operationalGroups, intelligenceGroup, analyticsGroup].filter(group => {
+    const feature = featureForPath(group.items[0].to);
+    return iam.hasPermission(group.permission) && subscription.allows(feature);
+  });
+});
+
 // Visitors see the commercial offer; signed-in users see only what their permissions allow.
 const navigationGroups = computed(() => {
   if (!iam.isAuthenticated) return [commercialGroup, visitorAccountGroup];
   return [
-    ...(iam.hasPermission(Permission.VIEW_OPERATIONAL_INFORMATION) ? operationalGroups : []),
+    ...permittedOperationalGroups.value,
     ...(iam.hasPermission(Permission.MANAGE_USERS) ? [administrationGroup] : []),
+    commercialGroup,
     memberAccountGroup
   ];
 });

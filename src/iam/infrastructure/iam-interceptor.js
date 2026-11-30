@@ -1,7 +1,7 @@
 import {tokenStorage} from "./token-storage.js";
 
 /** Error codes of the API that mean "the credentials sent with the request were wrong", not "the token was rejected". */
-const CREDENTIAL_ERROR_CODES = new Set(['INVALID_CREDENTIALS']);
+const CREDENTIAL_ERROR_CODES = new Set(['INVALID_CREDENTIALS', 'Iam.InvalidCredentials']);
 
 let unauthorizedListener = null;
 

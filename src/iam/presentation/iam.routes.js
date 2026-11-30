@@ -14,7 +14,7 @@ const accessDenied = () => import('./views/access-denied.vue');
  */
 const iamRoutes = [
     {path: '/sign-in',  name: 'iam-sign-in',  component: signInForm, meta: {titleKey: 'sign-in-form.title', guestOnly: true}},
-    {path: '/sign-up',  name: 'iam-sign-up',  component: userForm,   props: {mode: 'sign-up'}, meta: {titleKey: 'user-form.title-sign-up', guestOnly: true}},
+    {path: '/sign-up', name: 'iam-sign-up', redirect: '/plans'},
     {path: '/profile',  name: 'iam-profile',  component: profileView, meta: {titleKey: 'profile-view.title'}},
     {path: '/users',    name: 'iam-users',    component: userList, meta: {titleKey: 'user-list.title', permission: Permission.MANAGE_USERS}},
     {path: '/users/new', name: 'iam-user-new', component: userForm, props: {mode: 'create'},

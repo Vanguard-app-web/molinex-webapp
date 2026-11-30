@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-30
+
+### Added
+
+- Paid plan selection, private purchase recovery, Stripe sandbox return handling, and paid mill registration.
+- Subscription-aware access for Production, Quality, Assets, Operational Intelligence, and Reporting modules.
+- Operational readings, alerts, recommendations, and reporting views backed by the ASP.NET Core API.
+- Automated integration coverage for checkout recovery, role and plan navigation, monitoring, reports, and the real API runtime.
+
+### Changed
+
+- The production build consumes the deployed C# backend and local development uses `http://localhost:5080/api/v1`.
+- Visitors opening `/` now see the plan catalog first, with sign-in remaining directly available.
+- Navigation entries are filtered by both role permission and the active plan benefit.
+- The frontend accepts persisted REST identifiers as JSON numbers and maps `Iam.InvalidCredentials` from the backend.
+
+### Removed
+
+- The legacy JSON Server runtime, scripts, dependency, and tracked mock data.
+
+### Deployment
+
+- Azure Static Web Apps production deployment is triggered from `main`.
+- Runtime backend, PrimeUI, Stripe, database, and authentication secrets remain outside the frontend source.
+
+## [2.0.0] - 2026-11-15
+
 ### Added
 
 - Identity and Access Management: sign-in, sign-up, sign-out, session recovery after a reload, user list and administration, role assignment, own profile, access-denied page, and the `useIamStore`, `IamApi`, assemblers, `TokenStorage`, `authenticationGuard` and `iamInterceptor` of its design.

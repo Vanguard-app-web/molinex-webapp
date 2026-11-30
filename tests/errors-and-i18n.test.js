@@ -45,6 +45,7 @@ test("ApiErrorHandler maps HTTP statuses to message keys", () => {
 test("ApiErrorHandler prefers the specific error code of the API", () => {
     const expectations = {
         INVALID_CREDENTIALS: [401, "api-errors.invalid-credentials"],
+        "Iam.InvalidCredentials": [401, "api-errors.invalid-credentials"],
         ACCOUNT_INACTIVE: [403, "api-errors.account-inactive"],
         ACCOUNT_LOCKED: [403, "api-errors.account-locked"],
         EMAIL_ALREADY_REGISTERED: [409, "api-errors.email-registered"],

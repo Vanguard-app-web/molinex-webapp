@@ -1,8 +1,11 @@
 <script setup>
-import {computed, onMounted} from "vue";
+import {computed, onMounted, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {storeToRefs} from "pinia";
 import useCommercialStore from "../../application/commercial.store.js";
+import useIamStore from "../../../iam/application/iam.store.js";
+import {Permission} from "../../../iam/domain/model/permission.js";
+import {useSubscriptionStore} from "../../application/subscription.store.js";
 import PageHeader from "../../../shared/presentation/components/page-header.vue";
 import FeedbackMessage from "../../../shared/presentation/components/feedback-message.vue";
 import EmptyState from "../../../shared/presentation/components/empty-state.vue";
@@ -10,6 +13,11 @@ import LinkButton from "../../../shared/presentation/components/link-button.vue"
 
 const {t} = useI18n();
 const store = useCommercialStore();
+const iam = useIamStore();
+const subscription = useSubscriptionStore();
+watch(() => iam.currentSession?.userId.value, userId => subscription.load(userId), {immediate: true});
+const employee = computed(() => iam.isAuthenticated && !iam.hasPermission(Permission.MANAGE_USERS));
+const canCheckout = computed(() => !employee.value && (!iam.isAuthenticated || (subscription.loaded && !subscription.active)));
 const {plans, plansLoaded, errors} = storeToRefs(store);
 const {fetchPlans, hasErrors} = store;
 
@@ -30,6 +38,11 @@ const loading = computed(() => !plansLoaded.value && !hasErrors('fetch-plans'));
       </template>
     </page-header>
 
+    <p v-if="subscription.active" class="panel">{{ t('purchase.alreadyActive', {plan: subscription.access.planCode}) }}</p>
+    <p v-if="employee" class="panel">{{ t('purchase.employeeAccount') }}</p>
+    <pv-message v-if="subscription.error" severity="error">{{ t(subscription.error) }}
+      <pv-button :label="t('purchase.refresh')" @click="subscription.load(iam.currentSession?.userId.value, true)"/>
+    </pv-message>
     <feedback-message :errors="loadErrors" retryable @retry="fetchPlans()"/>
     <div v-if="loading" role="status" class="secondary-text">{{ t('common.loading') }}</div>
 
@@ -45,6 +58,7 @@ const loading = computed(() => !plansLoaded.value && !hasErrors('fetch-plans'));
               <span>{{ feature }}</span>
             </li>
           </ul>
+          <link-button v-if="canCheckout" :to="{name: 'commercial-purchase', query: {plan: plan.id.value}}" :label="t('purchase.checkout')" icon="pi pi-credit-card"/>
         </li>
       </ul>
       <div v-else class="panel">

@@ -212,6 +212,14 @@ npm run preview
 
 Also verify the affected user flows in both English and Spanish while the mock API is running.
 
+### Operations and subscription validation
+
+- [Operational reading acceptance scenarios](docs/qa/operational-reading-acceptance.md)
+- [Alert acknowledgement acceptance scenarios](docs/qa/alert-acknowledgement-acceptance.md)
+- [Frontend subscription feature checks](docs/qa/subscription-feature-access.md)
+- [Executed frontend test and build results](docs/qa/operations-subscription-results.md)
+- [Frontend handoff and post-deployment checks](docs/release/frontend-validation-handoff.md)
+
 ## Collaboration workflow
 
 Development follows Git Flow with feature branches and pull requests into `develop`. Commit messages follow Conventional Commits. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow.

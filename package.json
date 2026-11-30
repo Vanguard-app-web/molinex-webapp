@@ -11,7 +11,6 @@
     "pinia",
     "primevue",
     "axios",
-    "json-server",
     "domain-driven-design",
     "molinex"
   ],
@@ -20,7 +19,6 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "api": "json-server --watch server/db.json --routes server/routes.json --port 3000",
     "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
@@ -36,7 +34,6 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",
-    "json-server": "^0.17.4",
     "vite": "^8.3.0"
   }
 }

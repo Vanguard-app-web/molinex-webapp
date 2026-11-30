@@ -24,7 +24,12 @@ export class TokenStorage {
     get() {
         let value = this.#memoryToken;
         try {
-            value = globalThis.localStorage?.getItem(STORAGE_KEY) ?? value;
+            // A missing persisted token can mean another tab signed out or revoked the session.
+            // Do not revive the previous in-memory token when storage is available but empty.
+            if (globalThis.localStorage) {
+                value = globalThis.localStorage.getItem(STORAGE_KEY);
+                this.#memoryToken = value;
+            }
         } catch {
             // Storage unavailable: fall back to the in-memory copy.
         }

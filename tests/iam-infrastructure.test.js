@@ -128,6 +128,16 @@ test('TokenStorage falls back to memory when the browser denies storage', () => 
     assert.equal(storage.get(), null);
 });
 
+test('TokenStorage does not restore a token removed by another tab', () => {
+    const entries = installStorage();
+    const storage = new TokenStorage();
+    storage.save(new AccessToken('mlx-demo.revoked'));
+    entries.clear();
+    assert.equal(storage.get(), null);
+    installStorage({failing: true});
+    assert.equal(storage.get(), null, 'the revoked token is also removed from memory');
+});
+
 // ---- Interceptor ----------------------------------------------------------------------------
 
 const requestConfig = (url, baseURL = 'http://localhost:3000/api/v1') => ({url, baseURL, headers: new AxiosHeaders()});
@@ -165,6 +175,7 @@ test('iamInterceptor reports a rejected token to the listener, and only then', (
     assert.equal(notifications, 2);
 
     iamInterceptor.onResponseError(failure(401, 'INVALID_CREDENTIALS'));
+    iamInterceptor.onResponseError(failure(401, 'Iam.InvalidCredentials'));
     iamInterceptor.onResponseError(failure(401, 'INVALID_TOKEN', {sentToken: false}));
     iamInterceptor.onResponseError(failure(403, 'FORBIDDEN'));
     iamInterceptor.onResponseError(failure(500, 'INTERNAL_ERROR'));

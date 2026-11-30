@@ -227,7 +227,7 @@ test('canActivate applies public, guest-only, authenticated and permission route
 });
 
 test('landingRoute sends each role to the module it works in', () => {
-    assert.deepEqual(landingRoute(null), {name: 'commercial-value-proposition'});
+    assert.deepEqual(landingRoute(null), {name: 'commercial-plans'});
     assert.deepEqual(landingRoute(sessionOf(RoleType.PRODUCTION_OPERATOR)), {name: 'production-overview'});
     assert.deepEqual(landingRoute(sessionOf(RoleType.ADMINISTRATOR)), {name: 'production-overview'});
     assert.deepEqual(landingRoute(sessionOf(RoleType.MAINTENANCE_TECHNICIAN)), {name: 'maintenance-machines'});

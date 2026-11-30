@@ -40,13 +40,13 @@ export function protectModuleRoutes(moduleRoutes, managePermission) {
 }
 
 /**
- * First screen of a session: the module the role works in, or the profile when the session
- * cannot read operational information.
+ * First screen for a visitor or session: visitors see the plan catalog first; authenticated
+ * users enter the module their role works in, or their profile when they cannot read operations.
  * @param {import('../domain/model/authenticated-session.js').AuthenticatedSession|null} session
  * @returns {import('vue-router').RouteLocationRaw}
  */
 export function landingRoute(session) {
-    if (!session) return {name: 'commercial-value-proposition'};
+    if (!session) return {name: 'commercial-plans'};
     if (!session.allows(Permission.VIEW_OPERATIONAL_INFORMATION)) return {name: 'iam-profile'};
     return session.role.type === RoleType.MAINTENANCE_TECHNICIAN ? {name: 'maintenance-machines'} : {name: 'production-overview'};
 }

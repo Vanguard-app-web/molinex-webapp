@@ -6,18 +6,21 @@ import {renderToString} from '@vue/server-renderer';
 import {createPinia} from 'pinia';
 import {createI18n} from 'vue-i18n';
 
-let server, view, useStore;
+let server, view, useStore, useIam, Role;
 before(async () => {
     server = await createServer({server: {middlewareMode: true}, appType: 'custom'});
     view = (await server.ssrLoadModule('/src/operational-intelligence/presentation/operational-overview.vue')).default;
     useStore = (await server.ssrLoadModule('/src/operational-intelligence/application/operational.store.js')).useOperationalStore;
+    useIam = (await server.ssrLoadModule('/src/iam/application/iam.store.js')).default;
+    Role = (await server.ssrLoadModule('/src/iam/domain/model/role.js')).Role;
 });
 after(async () => { await server?.close(); });
 
-async function render(state = {}) {
+async function render(state = {}, role = null) {
     const pinia = createPinia();
     const store = useStore(pinia);
     Object.assign(store, state);
+    if (role) useIam(pinia).currentSession = {allows: permission => Role.of(role).allows(permission)};
     const app = createSSRApp(view);
     app.use(pinia);
     app.use(createI18n({legacy: false, locale: 'en-US', missingWarn: false, fallbackWarn: false, messages: {'en-US': {}}}));
@@ -48,4 +51,26 @@ test('alert display preserves the notification state independently of acknowledg
     assert.match(html, /ACKNOWLEDGED/);
     assert.match(html, /PENDING/);
     assert.doesNotMatch(html, /DELIVERED/);
+});
+test('administrator and technician can record readings and acknowledge open alerts', async () => {
+    for (const role of ['ADMINISTRATOR', 'MAINTENANCE_TECHNICIAN']) {
+        const html = await render({loaded: true, machines: [{id: 7, name: 'Test machine'}], alerts: [{id: 1, status: 'OPEN', notificationStatus: 'PENDING'}]}, role);
+        assert.match(html, /<form/);
+        assert.match(html, /operational\.record/);
+        assert.match(html, /operational\.acknowledge/);
+    }
+});
+test('operator and unauthenticated view cannot render write controls', async () => {
+    for (const role of ['PRODUCTION_OPERATOR', null]) {
+        const html = await render({loaded: true, alerts: [{id: 1, status: 'OPEN'}]}, role);
+        assert.doesNotMatch(html, /<form/);
+        assert.doesNotMatch(html, /operational\.acknowledge/);
+        assert.match(html, /operational\.readOnly/);
+    }
+});
+test('acknowledged alerts offer no further confirmation and busy forms disable submission', async () => {
+    const html = await render({loading: true, machines: [{id: 7, name: 'Test machine'}], alerts: [{id: 1, status: 'ACKNOWLEDGED', notificationStatus: 'PENDING'}]}, 'ADMINISTRATOR');
+    assert.doesNotMatch(html, /operational\.acknowledge/);
+    assert.match(html, /type="submit" disabled/);
+    assert.match(html, /PENDING/);
 });

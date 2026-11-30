@@ -91,9 +91,12 @@ test('SubmissionDateTime is immutable and rejects invalid dates', () => {
 });
 
 test('Plan and ValueProposition are read models built from published content', () => {
-    const plan = new Plan({id: new PlanId('p1'), name: new PlanName('Plan'), price: new PriceLabel('Price'), features: [' One ', 'Two']});
+    const plan = new Plan({id: new PlanId('p1'), name: new PlanName('Plan'), price: new PriceLabel('Price'), description: ' Plan description ', features: [' One ', 'Two']});
+    assert.equal(plan.description, 'Plan description');
     assert.deepEqual([...plan.features], ['One', 'Two']);
+    assert.deepEqual(plan.featureAvailability.map(feature => feature.included), [true, true]);
     assert.throws(() => plan.features.push('Three'), TypeError);
+    assert.throws(() => plan.featureAvailability[0].included = false, TypeError);
     assert.throws(() => new Plan({id: new PlanId('p1'), name: new PlanName('Plan'), price: new PriceLabel('Price'), features: ['']}));
     assert.deepEqual([...new ValueProposition({headline: new PropositionHeadline('Headline'), benefits: []}).benefits], []);
     assert.throws(() => new ValueProposition({headline: new PropositionHeadline('Headline'), benefits: [' ']}));
@@ -101,12 +104,16 @@ test('Plan and ValueProposition are read models built from published content', (
 
 test('PlanAssembler maps plans and an empty catalog without inventing any', () => {
     const plans = PlanAssembler.toEntities({data: [
-        {id: 'sample-1', name: 'Sample', priceLabel: 'Sample price', features: ['A', 'B']},
+        {id: 'sample-1', name: 'Sample', description: 'For growing mills', priceLabel: 'Sample price', features: ['A'],
+            featureAvailability: [{code: 'A', label: 'Included feature', included: true}, {code: 'B', label: 'Future feature', included: false}]},
         {id: 'sample-2', name: 'Other', priceLabel: 'Other price', features: []},
     ]});
     assert.equal(plans.length, 2);
     assert.equal(plans[0].price.value, 'Sample price');
-    assert.deepEqual([...plans[0].features], ['A', 'B']);
+    assert.equal(plans[0].description, 'For growing mills');
+    assert.deepEqual([...plans[0].features], ['A']);
+    assert.deepEqual(plans[0].featureAvailability.map(feature => feature.included), [true, false]);
+    assert.equal(plans[1].description, '');
     assert.deepEqual(PlanAssembler.toEntities({data: []}), []);
     assert.equal(PlanAssembler.toEntities({data: {plans: [{id: 'p', name: 'N', priceLabel: 'P', features: []}]}}).length, 1);
     assert.throws(() => PlanAssembler.toEntity({id: 'p', name: 'N', features: []}));

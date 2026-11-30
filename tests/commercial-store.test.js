@@ -45,10 +45,11 @@ test("an empty plan catalog and a value proposition without benefits are valid s
 });
 
 test("published plans are mapped without anonymous access being a problem", async () => {
-    http.use(async () => ({data: [{id: "sample-1", name: "Sample plan", priceLabel: "Sample price", features: ["Feature"]}]}));
+    http.use(async () => ({data: [{id: "sample-1", name: "Sample plan", description: "For a growing mill", priceLabel: "Sample price", features: ["Feature"], featureAvailability: [{code: "FEATURE", label: "Feature", included: true}]}]}));
     await store.fetchPlans();
     assert.equal(store.plans.length, 1);
     assert.equal(store.plans[0].name.value, "Sample plan");
+    assert.equal(store.plans[0].description, "For a growing mill");
     assert.equal(http.calls[0].authorization, null, "no session is needed");
 });
 

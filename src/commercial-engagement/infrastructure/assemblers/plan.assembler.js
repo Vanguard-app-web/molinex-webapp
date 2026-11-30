@@ -8,8 +8,10 @@ import {PriceLabel} from "../../domain/model/price-label.js";
  * @typedef {Object} PlanResource
  * @property {string} id
  * @property {string} name
+ * @property {string} [description]
  * @property {string} priceLabel
  * @property {string[]} features
+ * @property {{code: string, label: string, included: boolean}[]} [featureAvailability]
  */
 
 export class PlanAssembler {
@@ -22,7 +24,9 @@ export class PlanAssembler {
             id: new PlanId(resource.id),
             name: new PlanName(resource.name),
             price: new PriceLabel(resource.priceLabel),
+            description: resource.description ?? '',
             features: resource.features,
+            featureAvailability: resource.featureAvailability,
         });
     }
 

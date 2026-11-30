@@ -52,10 +52,11 @@ const loading = computed(() => !plansLoaded.value && !hasErrors('fetch-plans'));
         <li v-for="plan in plans" :key="plan.id.value" class="plan-card">
           <h3>{{ plan.name.value }}</h3>
           <p class="price">{{ plan.price.value }}</p>
-          <ul v-if="plan.features.length" class="features" :aria-label="t('plan-catalog.features', {plan: plan.name.value})">
-            <li v-for="(feature, index) in plan.features" :key="`${index}-${feature}`">
-              <i class="pi pi-check" aria-hidden="true"></i>
-              <span>{{ feature }}</span>
+          <p v-if="plan.description" class="plan-description">{{ plan.description }}</p>
+          <ul v-if="plan.featureAvailability.length" class="features" :aria-label="t('plan-catalog.features', {plan: plan.name.value})">
+            <li v-for="feature in plan.featureAvailability" :key="feature.code" :class="{unavailable: !feature.included}">
+              <i :class="['pi', feature.included ? 'pi-check-circle' : 'pi-times-circle']" aria-hidden="true"></i>
+              <span>{{ feature.label }}</span>
             </li>
           </ul>
           <link-button v-if="canCheckout" :to="{name: 'commercial-purchase', query: {plan: plan.id.value}}" :label="t('purchase.checkout')" icon="pi pi-credit-card"/>
@@ -103,6 +104,12 @@ const loading = computed(() => !plansLoaded.value && !hasErrors('fetch-plans'));
   color: var(--molinex-blue);
 }
 
+.plan-description {
+  min-height: 3.2rem;
+  color: var(--molinex-text-secondary);
+  line-height: 1.45;
+}
+
 .features {
   list-style: none;
   margin: 0;
@@ -118,8 +125,16 @@ const loading = computed(() => !plansLoaded.value && !hasErrors('fetch-plans'));
   font-size: 0.9rem;
 }
 
+.features li.unavailable {
+  color: var(--molinex-text-secondary);
+}
+
 .features .pi {
   color: var(--molinex-green-dark);
   margin-top: 0.2rem;
+}
+
+.features .unavailable .pi {
+  color: var(--molinex-text-secondary);
 }
 </style>

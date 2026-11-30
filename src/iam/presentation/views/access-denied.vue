@@ -16,6 +16,8 @@ const attemptedPath = typeof route.query.from === 'string' ? route.query.from : 
     <span class="code" aria-hidden="true">403</span>
     <h1>{{ t('access-denied.title') }}</h1>
     <p>{{ attemptedPath ? t('access-denied.content-path', {path: attemptedPath}) : t('access-denied.content') }}</p>
+    <p v-if="route.query.plan === '1'">{{ t('purchase.planRequired') }}</p>
+    <link-button v-if="route.query.plan === '1' && store.hasPermission('MANAGE_USERS')" to="/plans" :label="t('purchase.back')"/>
     <link-button :to="landingRoute(store.currentSession)" :label="t('access-denied.go-back')" icon="pi pi-arrow-left"/>
   </section>
 </template>

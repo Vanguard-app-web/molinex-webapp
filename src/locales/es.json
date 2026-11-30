@@ -735,5 +735,45 @@
       "DELIVERED": "Entregada",
       "FAILED": "Error de entrega"
     }
+  },
+  "purchase": {
+    "title": "Activa Molinex para tu molino",
+    "sandbox": "Entorno de demostración: pago simulado con Stripe sandbox. No uses una tarjeta real.",
+    "email": "Correo del administrador",
+    "plan": "Plan mensual por molino",
+    "checkout": "Continuar al pago",
+    "existing": "Ya tengo una cuenta: iniciar sesión",
+    "cancelled": "El pago fue cancelado. Puedes volver a los planes y reintentarlo.",
+    "recovery": "Continúa una compra con su identificador y clave privada de recuperación.",
+    "token": "Clave de recuperación",
+    "refresh": "Comprobar pago",
+    "status": "Estado de la compra",
+    "pending": "Esperando la confirmación segura de Stripe. La redirección no activa el plan.",
+    "open": "Abrir Molinex",
+    "register": "Crea tu cuenta y registra tu molino",
+    "fullName": "Nombre completo",
+    "password": "Contraseña (12 a 72 caracteres)",
+    "millName": "Nombre del molino",
+    "location": "Ubicación",
+    "create": "Crear cuenta y molino",
+    "back": "Volver a los planes",
+    "saveRecovery": "Guarda tu archivo privado de recuperación antes de ir al pago. Te permite continuar si cierras el navegador.",
+    "downloadRecovery": "Guardar clave de recuperación",
+    "openCheckout": "Abrir pago seguro de prueba",
+    "planRequired": "Tu molino necesita un plan activo que incluya esta función. Consulta con su administrador.",
+    "alreadyActive": "Tu molino ya tiene el plan {plan} activo. No necesitas comprarlo nuevamente.",
+    "registered": "Cuenta y molino registrados. Ahora inicia sesión con tu correo y contraseña.",
+    "purchaseId": "Identificador de compra",
+    "employeeAccount": "El administrador de tu molino crea las cuentas de operador y técnico. No necesitas comprar un plan personal.",
+    "memoryRecovery": "El almacenamiento del navegador no está disponible. Descarga el archivo privado de recuperación antes de salir de esta página.",
+    "recoveryRequired": "Introduce el identificador y la clave privada de esta compra.",
+    "paymentRequired": "El backend todavía no ha confirmado una compra pagada. Comprueba el pago antes de registrarte.",
+    "states": {
+      "PENDING_PAYMENT": "Pendiente de pago",
+      "PAID": "Pago confirmado",
+      "ACTIVE": "Activo",
+      "SUSPENDED": "Suspendido",
+      "UNKNOWN": "Estado desconocido"
+    }
   }
 }

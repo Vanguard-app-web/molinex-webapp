@@ -58,6 +58,7 @@ async function signIn() {
     <page-header :eyebrow="t('sign-in-form.eyebrow')" :title="t('sign-in-form.title')"
                  :description="t('sign-in-form.description')"/>
 
+    <pv-message v-if="route.query.registered === '1'" severity="success">{{ t('purchase.registered') }}</pv-message>
     <form class="panel form-panel sign-in-panel" novalidate @submit.prevent="signIn">
       <pv-message v-if="reason" :severity="reason === 'signed-out' ? 'success' : 'warn'" class="mb-4">
         {{ t(`sign-in-form.reasons.${reason}`) }}

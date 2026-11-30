@@ -689,5 +689,51 @@
     "generate": "Guardar reporte",
     "download": "Exportar tendencias CSV",
     "saved": "Reportes guardados"
+  },
+  "operational": {
+    "title": "Monitoreo y alertas",
+    "illustrative": "Demostración con rangos ilustrativos de prueba. No representan límites del fabricante.",
+    "machine": "Máquina",
+    "metric": "Indicador",
+    "value": "Valor",
+    "record": "Registrar lectura",
+    "readings": "Lecturas operativas",
+    "date": "Fecha",
+    "state": "Estado",
+    "anomaly": "Fuera de rango",
+    "normal": "Normal",
+    "alerts": "Alertas",
+    "acknowledge": "Confirmar revisión",
+    "refresh": "Actualizar",
+    "loading": "Cargando datos de monitoreo…",
+    "noReadings": "No se encontraron lecturas operativas.",
+    "noAlerts": "No se encontraron alertas.",
+    "range": "Rango ilustrativo",
+    "notification": "Entrega de notificación",
+    "noMachines": "No hay máquinas disponibles. Registra una máquina antes de registrar una lectura.",
+    "chooseMachine": "Selecciona una máquina",
+    "readOnly": "Tu rol permite consultar el monitoreo. Los administradores y técnicos pueden registrar lecturas y confirmar la revisión de alertas.",
+    "invalidReading": "Selecciona una máquina e ingresa un valor numérico válido.",
+    "recorded": "La API confirmó el registro de la lectura.",
+    "acknowledgedNotice": "La API confirmó la revisión de la alerta. La entrega de la notificación se muestra por separado.",
+    "metrics": {
+      "TEMPERATURE": "Temperatura",
+      "VIBRATION": "Vibración",
+      "CURRENT": "Corriente"
+    },
+    "units": {
+      "CELSIUS": "°C",
+      "MM_PER_SECOND": "mm/s",
+      "AMPERE": "A"
+    },
+    "statuses": {
+      "OPEN": "Abierta",
+      "ACKNOWLEDGED": "Revisión confirmada"
+    },
+    "notifications": {
+      "PENDING": "Entrega pendiente",
+      "DELIVERED": "Entregada",
+      "FAILED": "Error de entrega"
+    }
   }
 }

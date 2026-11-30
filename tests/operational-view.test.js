@@ -5,6 +5,7 @@ import {createSSRApp} from 'vue';
 import {renderToString} from '@vue/server-renderer';
 import {createPinia} from 'pinia';
 import {createI18n} from 'vue-i18n';
+import {readFileSync} from 'node:fs';
 
 let server, view, useStore, useIam, Role;
 before(async () => {
@@ -16,14 +17,14 @@ before(async () => {
 });
 after(async () => { await server?.close(); });
 
-async function render(state = {}, role = null) {
+async function render(state = {}, role = null, locale = 'en-US', messages = {}) {
     const pinia = createPinia();
     const store = useStore(pinia);
     Object.assign(store, state);
     if (role) useIam(pinia).currentSession = {allows: permission => Role.of(role).allows(permission)};
     const app = createSSRApp(view);
     app.use(pinia);
-    app.use(createI18n({legacy: false, locale: 'en-US', missingWarn: false, fallbackWarn: false, messages: {'en-US': {}}}));
+    app.use(createI18n({legacy: false, locale, missingWarn: false, fallbackWarn: false, messages: {[locale]: messages}}));
     return renderToString(app);
 }
 
@@ -73,4 +74,26 @@ test('acknowledged alerts offer no further confirmation and busy forms disable s
     assert.doesNotMatch(html, /operational\.acknowledge/);
     assert.match(html, /type="submit" disabled/);
     assert.match(html, /PENDING/);
+});
+test('monitoring renders real English and Spanish messages including delivery and metric labels', async () => {
+    for (const [file, locale, title, anomaly, delivery, metric] of [
+        ['en', 'en-US', 'Monitoring and alerts', 'Out of range', 'Pending delivery', 'Temperature'],
+        ['es', 'es-419', 'Monitoreo y alertas', 'Fuera de rango', 'Entrega pendiente', 'Temperatura'],
+    ]) {
+        const messages = JSON.parse(readFileSync(new URL(`../src/locales/${file}.json`, import.meta.url), 'utf8'));
+        const html = await render({loaded: true, machines: [{id: 7, name: 'Test machine'}],
+            readings: [{id: 1, machineId: 7, metric: 'TEMPERATURE', unit: 'CELSIUS', value: 90, anomalous: true, recordedAt: '2026-11-30T06:00:00Z', minimum: 20, maximum: 60}],
+            alerts: [{id: 1, status: 'OPEN', notificationStatus: 'PENDING'}]}, 'ADMINISTRATOR', locale, messages);
+        for (const label of [title, anomaly, delivery, metric]) assert.ok(html.includes(label), label);
+        assert.doesNotMatch(html, /operational\./);
+    }
+});
+test('both languages cover dynamic metrics units alert statuses notifications and validation messages', () => {
+    for (const file of ['en', 'es']) {
+        const messages = JSON.parse(readFileSync(new URL(`../src/locales/${file}.json`, import.meta.url), 'utf8')).operational;
+        for (const [group, values] of Object.entries({metrics: ['TEMPERATURE', 'VIBRATION', 'CURRENT'], units: ['CELSIUS', 'MM_PER_SECOND', 'AMPERE'], statuses: ['OPEN', 'ACKNOWLEDGED'], notifications: ['PENDING', 'DELIVERED', 'FAILED']})) {
+            for (const value of values) assert.equal(typeof messages[group][value], 'string', `${file}: ${group}.${value}`);
+        }
+        for (const key of ['invalidReading', 'recorded', 'acknowledgedNotice']) assert.equal(typeof messages[key], 'string', `${file}: ${key}`);
+    }
 });

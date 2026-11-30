@@ -645,5 +645,51 @@
     "generate": "Save report",
     "download": "Export trends CSV",
     "saved": "Saved reports"
+  },
+  "operational": {
+    "title": "Monitoring and alerts",
+    "illustrative": "Demo using illustrative test ranges. These are not manufacturer limits.",
+    "machine": "Machine",
+    "metric": "Metric",
+    "value": "Value",
+    "record": "Record reading",
+    "readings": "Operational readings",
+    "date": "Date",
+    "state": "Status",
+    "anomaly": "Out of range",
+    "normal": "Normal",
+    "alerts": "Alerts",
+    "acknowledge": "Acknowledge",
+    "refresh": "Refresh",
+    "loading": "Loading monitoring data…",
+    "noReadings": "No operational readings found.",
+    "noAlerts": "No alerts found.",
+    "range": "Illustrative range",
+    "notification": "Notification delivery",
+    "noMachines": "No machines are available. Register a machine before recording a reading.",
+    "chooseMachine": "Choose a machine",
+    "readOnly": "Your role can view monitoring data. Administrators and technicians can record readings and acknowledge alerts.",
+    "invalidReading": "Choose a machine and enter a valid numeric reading.",
+    "recorded": "The API confirmed the reading.",
+    "acknowledgedNotice": "The API confirmed the alert acknowledgement. Notification delivery is shown separately.",
+    "metrics": {
+      "TEMPERATURE": "Temperature",
+      "VIBRATION": "Vibration",
+      "CURRENT": "Current"
+    },
+    "units": {
+      "CELSIUS": "°C",
+      "MM_PER_SECOND": "mm/s",
+      "AMPERE": "A"
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "ACKNOWLEDGED": "Acknowledged"
+    },
+    "notifications": {
+      "PENDING": "Pending delivery",
+      "DELIVERED": "Delivered",
+      "FAILED": "Delivery failed"
+    }
   }
 }

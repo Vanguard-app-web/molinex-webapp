@@ -674,5 +674,20 @@
       "prevPageLabel": "Página anterior",
       "pageLabel": "Página {page}"
     }
+  },
+  "reports": {
+    "title": "Reportes y tendencias",
+    "description": "Información consultada desde los contextos de producción y calidad de tu molino.",
+    "from": "Desde",
+    "to": "Hasta",
+    "consult": "Consultar",
+    "records": "Registros",
+    "processed": "Peso procesado",
+    "quality": "Evaluaciones de calidad",
+    "waste": "Merma registrada",
+    "trends": "Producción por fecha",
+    "generate": "Guardar reporte",
+    "download": "Exportar tendencias CSV",
+    "saved": "Reportes guardados"
   }
 }

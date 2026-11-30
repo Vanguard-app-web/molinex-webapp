@@ -630,5 +630,20 @@
     "message": "Message",
     "submit": "Send request",
     "retry": "Try sending again"
+  },
+  "reports": {
+    "title": "Reports and trends",
+    "description": "Information queried through your mill’s production and quality contexts.",
+    "from": "From",
+    "to": "To",
+    "consult": "View",
+    "records": "Records",
+    "processed": "Processed weight",
+    "quality": "Quality assessments",
+    "waste": "Recorded waste",
+    "trends": "Production by date",
+    "generate": "Save report",
+    "download": "Export trends CSV",
+    "saved": "Saved reports"
   }
 }

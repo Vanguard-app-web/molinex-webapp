@@ -1,8 +1,9 @@
 <script setup>
-import {ref, onMounted, onUnmounted, computed} from 'vue';
+import {ref, onMounted, onUnmounted, computed, watch} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import {useI18n} from 'vue-i18n';
 import {usePurchaseStore} from '../../application/purchase.store.js';
+import {useSubscriptionStore} from '../../application/subscription.store.js';
 import useCommercialStore from '../../application/commercial.store.js';
 import useIamStore from '../../../iam/application/iam.store.js';
 import {Permission} from '../../../iam/domain/model/permission.js';
@@ -14,6 +15,8 @@ const router = useRouter();
 const store = usePurchaseStore();
 const catalog = useCommercialStore();
 const iam = useIamStore();
+const subscription = useSubscriptionStore();
+watch(() => iam.currentSession?.userId.value, userId => subscription.load(userId), {immediate: true});
 const email = ref(iam.currentUser?.email?.value || '');
 const plan = ref(typeof route.query.plan === 'string' ? route.query.plan : 'ENTERPRISE');
 const token = ref('');
@@ -27,6 +30,7 @@ let disposed = false;
 
 const returning = computed(() => route.name === 'commercial-purchase-return');
 const canPurchase = computed(() => !iam.isAuthenticated || iam.hasPermission(Permission.MANAGE_USERS));
+const canCheckout = computed(() => canPurchase.value && (!iam.isAuthenticated || (subscription.loaded && !subscription.active)));
 const needsToken = computed(() => store.saved()?.id !== purchaseId.value);
 const knownStates = ['PENDING_PAYMENT', 'PAID', 'ACTIVE', 'SUSPENDED'];
 const stateLabel = computed(() => t(`purchase.states.${knownStates.includes(store.purchase?.state) ? store.purchase.state : 'UNKNOWN'}`));
@@ -77,7 +81,12 @@ onUnmounted(() => { disposed = true; clearInterval(timer); password.value = ''; 
     <pv-message v-if="!canPurchase" severity="info">{{ t('purchase.employeeAccount') }}</pv-message>
 
     <template v-else-if="!returning">
-      <form v-if="!store.started" class="panel purchase-form" @submit.prevent="store.start(email, plan)">
+      <p v-if="subscription.active" class="panel">{{ t('purchase.alreadyActive', {plan: subscription.access.planCode}) }}</p>
+      <p v-if="subscription.busy" role="status">{{ t('common.loading') }}</p>
+      <pv-message v-if="subscription.error" severity="error">{{ t(subscription.error) }}
+        <button type="button" @click="subscription.load(iam.currentSession?.userId.value, true)">{{ t('purchase.refresh') }}</button>
+      </pv-message>
+      <form v-if="canCheckout && !store.started" class="panel purchase-form" @submit.prevent="canCheckout && store.start(email, plan)">
         <label>{{ t('purchase.email') }}<input v-model="email" required type="email" autocomplete="email"></label>
         <label>{{ t('purchase.plan') }}
           <select v-model="plan" required>
@@ -86,7 +95,7 @@ onUnmounted(() => { disposed = true; clearInterval(timer); password.value = ''; 
         </label>
         <button :disabled="store.busy || !catalog.plans.length" type="submit">{{ t('purchase.checkout') }}</button>
       </form>
-      <section v-if="store.started" class="panel purchase-form">
+      <section v-if="canCheckout && store.started" class="panel purchase-form">
         <p>{{ t('purchase.saveRecovery') }}</p>
         <pv-message v-if="!store.recoveryPersisted" severity="warn">{{ t('purchase.memoryRecovery') }}</pv-message>
         <button type="button" @click="downloadRecovery">{{ t('purchase.downloadRecovery') }}</button>

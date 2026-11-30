@@ -3,7 +3,14 @@ const moduleFeatures = Object.freeze({
 });
 
 export function featureForPath(path) {
-    return typeof path === 'string' ? moduleFeatures[path.split(/[/?#]/)[1]] ?? null : null;
+    if (typeof path !== 'string') return null;
+    try {
+        // Vue Router accepts case-insensitive and percent-encoded module paths.
+        const module = decodeURIComponent(path.split(/[/?#]/)[1] ?? '').toLowerCase();
+        return moduleFeatures[module] ?? null;
+    } catch {
+        return null;
+    }
 }
 
 export function allowsFeature(subscription, feature) {
